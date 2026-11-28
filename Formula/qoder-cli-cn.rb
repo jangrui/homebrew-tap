@@ -1,7 +1,7 @@
 class QoderCliCn < Formula
   desc "终端原生的 AI 编程搭档,也是可被集成的智能体引擎"
   homepage "https://qoder.com.cn/"
-  version "1.1.100"
+  version "1.1.101"
 
   livecheck do
     url "https://static.qoder.com.cn/qoder-cli-cn/channels/manifest.json"
@@ -13,22 +13,22 @@ class QoderCliCn < Formula
   on_macos do
     on_arm do
       url "https://static.qoder.com.cn/qoder-cli-cn/releases/#{version}/qoderclicn-darwin-arm64.tar.gz"
-      sha256 "3717637d4bc565a0312dd96b63731c3a1515a2eb463e52df15adc93fced7683b"
+      sha256 "619ed2bf2471d64e6be44a0fc7f35487ad078f8a3384e4e7b05fa03ae81513ba"
     end
     on_intel do
       url "https://static.qoder.com.cn/qoder-cli-cn/releases/#{version}/qoderclicn-darwin-x64.tar.gz"
-      sha256 "c6a5c6aa0dd9e6d8cdcce67d5cea11dafe24a644ff7b3719ddbbe2d67af26329"
+      sha256 "8704e1f06f59ada6bb334a4ce63704a28f88f3f5752c442e8a993da6ea8bfd49"
     end
   end
 
   on_linux do
     on_arm do
       url "https://static.qoder.com.cn/qoder-cli-cn/releases/#{version}/qoderclicn-linux-arm64.tar.gz"
-      sha256 "93d90ebf3f5f7cb84ce014b2a951ca252c0239d8a885eede33623452bb4bd752"
+      sha256 "fd6c41e876794313da6a17eb59196c56956d0365bf5dcf976c741bc020de599a"
     end
     on_intel do
       url "https://static.qoder.com.cn/qoder-cli-cn/releases/#{version}/qoderclicn-linux-x64.tar.gz"
-      sha256 "5f585205569e3f87419c3ad45081c408e66d68d3f29f1f8b96d9c5b65f358945"
+      sha256 "bac1dc4753668141e5d7f2cc5c5b224b95e8e28d0c838b4d1ab9f92d506f0540"
     end
   end
 
