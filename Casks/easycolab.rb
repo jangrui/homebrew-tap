@@ -4,7 +4,7 @@ cask "easycolab" do
 
   url "https://github.com/wy51ai/easycolab/releases/download/#{version}/EasyColab-macOS.zip"
   name "EasyColab"
-  desc "Google Colab 云端大显存多模态 AI 创作工作台,macOS SwiftUI 原生客户端"
+  desc "Google Colab 云端大显存多模态 AI 创作工作台"
   homepage "https://github.com/wy51ai/easycolab"
 
   livecheck do
