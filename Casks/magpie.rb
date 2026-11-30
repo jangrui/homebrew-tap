@@ -20,13 +20,20 @@ cask "magpie" do
 
   app "magpie.app"
 
-  zap trash: [
-    "~/.cache/magpie",
-    "~/.config/magpie",
-    "~/Library/Caches/com.yetone.magpie",
-    "~/Library/LaunchAgents/com.yetone.magpie.serve.plist",
-    "~/Library/Logs/magpie",
-    "~/Library/Saved Application State/com.yetone.magpie.savedState",
-    "~/Library/WebKit/com.yetone.magpie",
-  ]
+  zap launchctl: [
+        "com.yetone.magpie",
+        "com.yetone.magpie.serve",
+      ],
+      trash:     [
+        "~/.cache/magpie",
+        "~/.config/magpie",
+        "~/Library/Caches/com.yetone.magpie",
+        "~/Library/Caches/magpie",
+        "~/Library/LaunchAgents/com.yetone.magpie.plist",
+        "~/Library/LaunchAgents/com.yetone.magpie.serve.plist",
+        "~/Library/Logs/magpie",
+        "~/Library/Preferences/com.yetone.magpie.plist",
+        "~/Library/Saved Application State/com.yetone.magpie.savedState",
+        "~/Library/WebKit/com.yetone.magpie",
+      ]
 end
