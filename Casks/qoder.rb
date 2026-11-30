@@ -23,6 +23,8 @@ cask "qoder" do
   uninstall quit: "com.qoder.app"
 
   zap trash: [
+    "~/.qoder",
+    "~/Library/Application Support/com.apple.sharedfilelist/com.apple.LSSharedFileList.ApplicationRecentDocuments/com.qoder.app.sfl*",
     "~/Library/Application Support/com.qoder.app.stable",
     "~/Library/Application Support/Qoder",
     "~/Library/Caches/com.qoder.app",
