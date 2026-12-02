@@ -1,9 +1,9 @@
 cask "ego-lite" do
   arch arm: "arm64", intel: "x64"
 
-  version "0.6.4.23"
-  sha256 arm:   "96314905555c966c1bf23da2604998b40e1f0a39eabf12fdde8109dc1fc3c2bf",
-         intel: "cf2992f472b7a52379ecb94f14457061651a2428b010dca2546045260464188b"
+  version "0.6.4.28"
+  sha256 arm:   "0c8057691db0607700626e505b4aafeffb3641ed21415784e0f4a93dd0c8bc83",
+         intel: "59c8fe028085614628dfd78fbfda7e1bcac7e3ab8d18a008af2f45c14ab8476d"
 
   url "https://cdn.ego.app/setup/macos/#{arch}/egolite.dmg"
   name "ego lite"
