@@ -1,6 +1,6 @@
 cask "minimax-code" do
-  version "3.1.19"
-  sha256 "3b46e3656b5bb3c5f70db4c8e91b53d7a68f2b0cc2b4d0aedc0b5753f833815f"
+  version "3.1.21"
+  sha256 "038a57c5ac78c2498ed8ee19457a1b71e7fd7b2675f54bcfc1bc27785f3a3b0f"
 
   url "https://filecdn.minimax.chat/public/minimax-agent-prod/release/MiniMax%20Code-#{version}-arm64.dmg"
   name "MiniMax Code"
