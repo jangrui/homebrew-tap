@@ -28,6 +28,7 @@ cask "deepseek-harness" do
     regex(/^\Adsh-v?(\d+(?:\.\d+)+(?:-rc\.\d+)?)\z/i)
   end
 
+  auto_updates true
   depends_on macos: :ventura
 
   app "DeepSeek Harness.app"
@@ -35,11 +36,18 @@ cask "deepseek-harness" do
   uninstall quit: "com.deepseek.dsh"
 
   zap trash: [
+    "~/.dsh",
     "~/Library/Application Support/@deepseek-ai/dsh-desktop",
+    "~/Library/Application Support/com.apple.sharedfilelist/com.apple.LSSharedFileList.ApplicationRecentDocuments/com.deepseek.dsh.sfl*",
+    "~/Library/Caches/@deepseek-ai/dsh-desktop",
+    "~/Library/Caches/@deepseek-aidsh-desktop-updater",
     "~/Library/Caches/com.deepseek.dsh",
     "~/Library/Caches/com.deepseek.dsh.ShipIt",
     "~/Library/HTTPStorages/com.deepseek.dsh",
+    "~/Library/HTTPStorages/com.deepseek.dsh.binarycookies",
+    "~/Library/Logs/@deepseek-ai/dsh-desktop",
     "~/Library/Logs/com.deepseek.dsh",
+    "~/Library/Logs/DeepSeek Harness",
     "~/Library/Preferences/com.deepseek.dsh.plist",
     "~/Library/Saved Application State/com.deepseek.dsh.savedState",
     "~/Library/WebKit/com.deepseek.dsh",
