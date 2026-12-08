@@ -1,9 +1,9 @@
 cask "qoderwake-cn" do
   arch arm: "arm64", intel: "amd64"
 
-  version "1.2.29-cn"
-  sha256 arm:   "5f74cfe613b496a1feaf7083f2bd718f78523d0ff2f488568ad88637d8a48953",
-         intel: "42caeb97bac66626532aabaf3a7aa193f3189ce430341b5a274f83a763153f0e"
+  version "1.2.30-cn"
+  sha256 arm:   "1cd115faf4838ccc7827fda90cc57df442c0a2c52930c1c873af20a6ae0993e1",
+         intel: "2d6dea641bf1b11a8ecbf7d9842e7bdfc279947a30bb8ceaa6e2af9ec2825b60"
 
   url "https://ide.qoder.com.cn/qoderwake-cn/installers/#{version}/qoderwake-cn_#{version}_darwin_#{arch}.dmg"
   name "QoderWake CN"
