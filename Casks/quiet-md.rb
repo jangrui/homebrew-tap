@@ -1,6 +1,6 @@
 cask "quiet-md" do
-  version "0.2.5"
-  sha256 "16129d0160b0080526680d4d3ea00779a63c8ad8b5ff8d4ea1993416d7e8ed61"
+  version "0.2.6"
+  sha256 "999c5073547371b79b34f4e7fd6c6c6ec8869a11457ec8a76379c37c1960d8bf"
 
   url "https://github.com/s1dashu/quiet-md/releases/download/v#{version}/quiet-md-#{version}-macos-arm64.zip"
   name "Quiet.md"
