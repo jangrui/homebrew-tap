@@ -1,9 +1,9 @@
 cask "wps-note" do
   arch arm: "arm64", intel: "x64"
 
-  version "1.28.0"
-  sha256 arm:   "e353295d4133a2cc8e4698e2d7a228caec9821c984ab242f5f7e120ece9113ae",
-         intel: "f37b79ba2256ad53ade5ae23471687ab50ed13300c9491349d511d7f794fc986"
+  version "1.29.0"
+  sha256 arm:   "62f7c743b76d38fbce9b5fb71082131c0679313f7d309f881c84998f787ec175",
+         intel: "25248de582004f8999db1fa7a8bbe4b130b15bf63ced5700b4ab3f880fe57f1c"
 
   url "https://ainote.wpscdn.cn/downloads/mac/v#{version}/WPS%E7%AC%94%E8%AE%B0-#{version}-#{arch}.dmg"
   name "WPS笔记"
