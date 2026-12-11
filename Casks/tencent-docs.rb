@@ -12,14 +12,11 @@ cask "tencent-docs" do
   desc "腾讯文档,支持多人在线编辑 Word、Excel 和 PPT 文档"
   homepage "https://docs.qq.com/"
 
+  # 版本检查由 Auto Bump 工作流特判处理:接口 HEAD 返回空路径 Location
+  # (Installer///?sign=…)、POST 表单 403,header_match 无法取版;
+  # 只有 GET 带 query 的 302 Location 含 Installer/30001/<version>/。
   livecheck do
-    url "https://docs.qq.com/api/package/get", post_form: {
-      channel_id:   "30001",
-      version_id:   "latest",
-      package_name: "TencentDocs-arm64.dmg",
-    }
-    regex(%r{Installer/30001/(\d+(?:\.\d+)+)/}i)
-    strategy :header_match
+    skip "Auto Bump 特判用 GET 请求取版本,header_match 无法处理该接口"
   end
 
   auto_updates true

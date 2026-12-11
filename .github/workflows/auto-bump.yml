@@ -747,12 +747,29 @@ jobs:
 
             echo "============================================"
             echo "Livecheck ($kind): $name"
-            result=$(HOMEBREW_NO_COLOR=1 brew livecheck "$flag" "$name" 2>&1 || true)
-            echo "$result"
-            clean=$(echo "$result" | sed -E 's/\x1b\[[0-9;]*m//g')
-            matched=$(echo "$clean" | grep -iE "^${name}:" || true)
-            latest=$(echo "$matched" | sed -E 's/.*==> *//' | tail -1 | tr -d '[:space:]')
-            current=$(echo "$matched" | sed -E 's/^[^:]+: *//; s/ *==>.*//' | tail -1 | tr -d '[:space:]')
+            if [ "$name" = "tencent-docs" ]; then
+              # 特判:接口 HEAD 返回空路径 Location、POST 表单 403,brew livecheck
+              # 的 header_match 取不到版本(cask 里 livecheck 已 skip);
+              # 只有 GET 带 query 的 302 Location 含 Installer/30001/<version>/。
+              # 取不到版本必须明确报错,不能静默跳过。
+              td_url="https://docs.qq.com/api/package/get?channel_id=30001&version_id=latest&package_name=TencentDocs-arm64.dmg"
+              td_headers=$(curl -sS --retry 3 -o /dev/null -D - "$td_url") || { echo "❌ $name: GET 版本接口失败: $td_url"; return 1; }
+              td_location=$(printf '%s\n' "$td_headers" | tr -d '\r' | grep -i '^location:' | tail -1 | sed -E 's/^[Ll]ocation: *//' || true)
+              latest=$(printf '%s' "$td_location" | sed -nE 's#.*Installer/30001/([0-9]+(\.[0-9]+)+)/.*#\1#p')
+              current=$(grep -E '^  version "' "Casks/${name}.rb" | head -1 | sed -E 's/.*"([^"]+)".*/\1/')
+              if [ -z "$latest" ] || [ -z "$current" ]; then
+                echo "❌ $name: 无法从接口响应提取版本(current='${current:-}',Location='${td_location:-无}')"
+                return 1
+              fi
+              echo "$name: $current ==> $latest(特判 GET 取版)"
+            else
+              result=$(HOMEBREW_NO_COLOR=1 brew livecheck "$flag" "$name" 2>&1 || true)
+              echo "$result"
+              clean=$(echo "$result" | sed -E 's/\x1b\[[0-9;]*m//g')
+              matched=$(echo "$clean" | grep -iE "^${name}:" || true)
+              latest=$(echo "$matched" | sed -E 's/.*==> *//' | tail -1 | tr -d '[:space:]')
+              current=$(echo "$matched" | sed -E 's/^[^:]+: *//; s/ *==>.*//' | tail -1 | tr -d '[:space:]')
+            fi
 
             if [ -z "$latest" ] || [ "$latest" = "N/A" ]; then
               echo "⚠️  $name: 查不到最新版本,跳过"
