@@ -1,6 +1,6 @@
 cask "opencodex-app" do
-  version "2.100.19"
-  sha256 "5dad892d662f1302d64788cd6dc0ad5284ebe203502c1a3ad15b83071d789fdc"
+  version "2.100.21"
+  sha256 "6a283497979c704338f8718f1537a0b6f9aad9006651c5c5e0dea3fec4f5eacc"
 
   url "https://github.com/lidge-jun/opencodex/releases/download/v#{version}/OpenCodex-#{version}-macos.dmg"
   name "OpenCodex"
