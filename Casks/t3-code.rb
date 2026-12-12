@@ -1,9 +1,9 @@
 cask "t3-code" do
   arch arm: "arm64", intel: "x64"
 
-  version "0.1.15"
-  sha256 arm:   "0118dfb9db9d5fded222062569e766ffd37374907fba001500fde722c8217d4a",
-         intel: "b7f8b62ef7ac6d9718a51fcbe763bb362605e69c86289d988f36c3fda23eacb9"
+  version "0.1.16"
+  sha256 arm:   "d4225bddd776ae8bb5fa1bde427b5289a15313f2bda5cba86378a24942c3a9e6",
+         intel: "b57c5daeef1161302fd9de5c6b1c44ad06640fa2154c51073429292456728480"
 
   url "https://github.com/pingdotgg/t3code/releases/download/v#{version}/T3-Code-#{version}-#{arch}.dmg"
   name "T3 Code"
