@@ -1,9 +1,9 @@
 cask "openchatcut" do
   arch arm: "arm64", intel: "x64"
 
-  version "0.2.17"
-  sha256 arm:   "ffd89646dc7a8c60cc799178a13130d3b02feb6d9ed3de7749b23fe48ff39802",
-         intel: "38aa1103a4b8c4b150bd354f892b9db0b8330cad7d26b6a4e75928b0d6f62674"
+  version "0.2.18"
+  sha256 arm:   "cb24657068324cf05676d4177cbe1e20ba25eeba5285488b590395d4216ea5f8",
+         intel: "273c9e2a56a979ca5c97cac984c7ff65521a92bc491ec77f83f314c571989db3"
 
   url "https://github.com/0xsline/OpenChatCut/releases/download/v#{version}/OpenChatCut-#{version}-#{arch}.dmg"
   name "OpenChatCut"
