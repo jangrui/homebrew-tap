@@ -1,6 +1,6 @@
 cask "pi-agent" do
-  version "0.9.2"
-  sha256 "8e92924a8663ff07ef26c8a2b82f96bfe6a8713a1434ae22bc8c1ba020d069eb"
+  version "0.9.3"
+  sha256 "47768f8eb63a36e6819ea5d3bb3f1c3937729014c39e1d23a25c2d6948478d09"
 
   url "https://github.com/abcwyc/pi-agent-desktop/releases/download/v#{version}/Pi.Agent_#{version}_macOS_aarch64.dmg"
   name "Pi Agent"
