@@ -26,6 +26,9 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Tap lint
+        run: ruby .github/scripts/lint-tap.rb
+
       - name: Detect changed packages
         id: detect
         env:
