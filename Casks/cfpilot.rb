@@ -1,6 +1,6 @@
 cask "cfpilot" do
-  version "0.83.1"
-  sha256 "f19a83b9beb17ea31852d7a85c7dc2af8a559bb9388fbd8ced8bddd2cc81bfff"
+  version "0.86.0"
+  sha256 "c02a7c03dc5c405578b1c10c900d1bc469965be1c6f8dd6c95fdc87aac9af92f"
 
   url "https://github.com/xmwengxing/CFPilot/releases/download/v#{version}/cfpilot-#{version}-macos-universal.dmg"
   name "CFPilot"
