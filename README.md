@@ -76,3 +76,12 @@ brew uninstall <name>
 | [qoder-cli-cn](./Formula/qoder-cli-cn.rb) | Qoder CN CLI,终端原生的 AI 编程搭档(预编译二进制) | [qoder.com.cn](https://qoder.com.cn/) |
 | [lark-cli](./Formula/lark-cli.rb) | 飞书/Lark 官方命令行工具(预编译二进制) | [larksuite/cli](https://github.com/larksuite/cli) |
 | [opencodex](./Formula/opencodex.rb) | OpenAI Codex 与 Claude Code 的通用 provider 代理,接入任意 LLM | [lidge-jun/opencodex](https://github.com/lidge-jun/opencodex) |
+| [zcode-cli](./Formula/zcode-cli.rb) | Mira 分发的 ZCode 社区版 CLI，安装 `zcode` 命令，支持 macOS 双架构 | [kingsword09/zcode-cli](https://github.com/kingsword09/zcode-cli) |
+| [deepseek-harness-cli](./Formula/deepseek-harness-cli.rb) | Mira 分发的 DeepSeek Harness CLI 候选版，安装 `dsh` 命令，支持 macOS 双架构 | [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) |
+
+```bash
+brew install --formula jangrui/tap/zcode-cli
+brew install --formula jangrui/tap/deepseek-harness-cli
+```
+
+两款 CLI 需要 macOS 13.5 或更新版本，版本跟踪 [Mira Agent 发布清单](https://cdn-assets.mirasim.ai/mirasim/releases/agents/manifest.json)。`deepseek-harness-cli` 与 Homebrew Core 的 `dsh`（Dancer’s Shell）都提供 `dsh` 命令，因此不能同时链接到同一个 Homebrew 前缀。
