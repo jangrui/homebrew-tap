@@ -121,6 +121,11 @@ jobs:
       matrix:
         os: [macos-latest, ubuntu-latest]
         formula: ${{ fromJSON(needs.detect.outputs.formulae) }}
+        exclude:
+          - os: ubuntu-latest
+            formula: zcode-cli
+          - os: ubuntu-latest
+            formula: deepseek-harness-cli
     env:
       HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       HOMEBREW_NO_AUTO_UPDATE: "1"
