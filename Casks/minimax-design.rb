@@ -1,9 +1,9 @@
 cask "minimax-design" do
   arch arm: "arm64", intel: "x64"
 
-  version "4.0.22"
-  sha256 arm:   "63b6849223e49ff815e87c9b4cd89c8928eb2a4320181f30d0f12415ebfd585f",
-         intel: "a5583f8bfd914366b11e26a794b83093a82aeb2490acc1f6980e6c48c0ae094c"
+  version "4.0.23"
+  sha256 arm:   "c27a1a5e2a54e8d81fcfab4619a3ae32488bf6b2c0242cdc6f5c5e2225b01b36",
+         intel: "82aad54f78c278c56e34134425e117a9d1375fec3540c76253d4d8c076292836"
 
   url "https://filecdn.minimax.chat/public/minimax-hub/release/domestic/MiniMax%20Design-#{version}-#{arch}.dmg"
   name "MiniMax Design"
