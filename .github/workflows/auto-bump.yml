@@ -9,6 +9,7 @@ permissions:
   contents: write
   pull-requests: write
   actions: write
+  checks: read
 
 concurrency:
   group: auto-bump
@@ -51,6 +52,21 @@ jobs:
             else
               git push origin "$branch"
             fi
+          }
+
+          list_open_prs() {
+            local attempt output
+            for attempt in 1 2 3; do
+              if output=$(gh pr list --state open "$@"); then
+                printf '%s' "$output"
+                return 0
+              fi
+              if [ "$attempt" -lt 3 ]; then
+                echo "⚠️  查询 OPEN PR 失败,准备第 $((attempt + 1)) 次尝试" >&2
+                sleep $((attempt * 5))
+              fi
+            done
+            return 1
           }
 
           read_pr_status() {
@@ -163,12 +179,28 @@ jobs:
             return 1
           }
 
+          rerun_unassigned_macos_job() {
+            local run_id="$1" job_id annotations
+            job_id=$(gh api "repos/${repo_name}/actions/runs/${run_id}/attempts/1/jobs" --jq '
+              [.jobs[] | select(.conclusion != "success" and .conclusion != "skipped")]
+              | select(length == 1) | .[0]
+              | select(.conclusion == "cancelled" and (.steps | length == 0))
+              | select((.name | startswith("cask (")) or (.name | startswith("formula (macos-")))
+              | .id
+            ') || return 1
+            [ -n "$job_id" ] || return 1
+            annotations=$(gh api "repos/${repo_name}/check-runs/${job_id}/annotations" \
+              --jq '.[] | select(.annotation_level == "failure") | .message') || return 1
+            grep -Fq 'The job was not acquired by Runner of type hosted' <<< "$annotations" || return 1
+            gh run rerun "$run_id" --job "$job_id"
+          }
+
           # 在 macOS runner 上跑 tests.yml(audit + 安装)验证 bump 分支,通过才允许合并。
           # GITHUB_TOKEN 创建的 PR 不会触发 pull_request 工作流,所以这里用 workflow_dispatch 主动触发并等待结果。
           verify_branch() {
             local kind="$1" name="$2" branch="$3" head="$4" pr_url="$5"
             local path="Casks/${name}.rb"; [ "$kind" = "formula" ] && path="Formula/${name}.rb"
-            local since run_id="" state="" i run_url
+            local since run_id="" state="" i run_url observation status conclusion attempt minimum_attempt=1
             since=$(date -u -d '-2 min' +%Y-%m-%dT%H:%M:%SZ)
             echo "🧪 $name: 触发 tests.yml 验证分支 $branch"
             gh workflow run tests.yml --ref "$branch" -f packages="$path" || { echo "❌ $name: 无法触发 tests.yml"; return 1; }
@@ -183,8 +215,18 @@ jobs:
             run_url="https://github.com/${repo_name}/actions/runs/${run_id}"
             echo "⏳ $name: 等待验证结果 $run_url"
             for i in $(seq 1 120); do
-              state=$(gh run view "$run_id" --json status,conclusion --jq '[.status,.conclusion] | @tsv' 2>/dev/null || true)
-              [[ "$state" == completed$'\t'* ]] && break
+              observation=$(gh run view "$run_id" --json status,conclusion,attempt \
+                --jq '[.status,.attempt,.conclusion] | @tsv' 2>/dev/null || true)
+              IFS=$'\t' read -r status attempt conclusion <<< "$observation"
+              if [ "$status" = "completed" ] && [[ "$attempt" =~ ^[0-9]+$ ]] && [ "$attempt" -ge "$minimum_attempt" ]; then
+                if [ "$attempt" -eq 1 ] && [ "$conclusion" = "failure" ] && rerun_unassigned_macos_job "$run_id"; then
+                  echo "⏳ $name: macOS 托管运行器未接单,已重跑该 job"
+                  minimum_attempt=2
+                else
+                  state="${status}"$'\t'"${conclusion}"
+                  break
+                fi
+              fi
               sleep 30
             done
             case "$state" in
@@ -222,7 +264,7 @@ jobs:
           sweep_superseded_prs() {
             local pr_number head_name rest name ver ver_num seg main_version path newer listed
             git fetch --quiet origin main || { echo "⚠️  孤儿 PR 清扫:无法 fetch origin/main"; return 1; }
-            listed=$(gh pr list --state open --json number,headRefName --jq '.[] | [.number,.headRefName] | @tsv') || { echo "⚠️  孤儿 PR 清扫:无法列出 OPEN PR"; return 1; }
+            listed=$(list_open_prs --json number,headRefName --jq '.[] | [.number,.headRefName] | @tsv') || { echo "⚠️  孤儿 PR 清扫:无法列出 OPEN PR"; return 1; }
             while IFS=$'\t' read -r pr_number head_name; do
               [ -z "$pr_number" ] && continue
               case "$head_name" in bump-*) ;; *) continue ;; esac
@@ -281,7 +323,7 @@ jobs:
             local heads open_heads b deleted=0 failed=0
             heads=$(git ls-remote --heads origin 'refs/heads/bump-*' | sed 's|.*refs/heads/||') || { echo "⚠️  分支清扫:无法列出远程 bump 分支"; return 1; }
             [ -z "$heads" ] && return 0
-            open_heads=$(gh pr list --state open --json headRefName --jq '.[].headRefName') || { echo "⚠️  分支清扫:无法列出 OPEN PR"; return 1; }
+            open_heads=$(list_open_prs --json headRefName --jq '.[].headRefName') || { echo "⚠️  分支清扫:无法列出 OPEN PR"; return 1; }
             while IFS= read -r b; do
               [ -z "$b" ] && continue
               printf '%s\n' "$open_heads" | grep -qx "$b" && continue
@@ -853,7 +895,7 @@ jobs:
             local branch="bump-${name}-${latest}"
 
             if [ "$current" = "$latest" ]; then
-              open_pr_url=$(gh pr list --head "$branch" --state open --json url --jq '.[0].url // empty') || { echo "❌ $name: 无法查询 OPEN PR"; return 1; }
+              open_pr_url=$(list_open_prs --head "$branch" --json url --jq '.[0].url // empty') || { echo "❌ $name: 无法查询 OPEN PR"; return 1; }
               if [ -n "$open_pr_url" ]; then
                 sync_main || { echo "❌ $name: 无法同步 origin/main 清理状态残留 PR"; return 1; }
                 if main_contains_pr_head "$open_pr_url"; then
@@ -923,7 +965,7 @@ jobs:
             fi
 
             expected_head=$(git rev-parse "$branch") || { echo "❌ $name: 无法读取 bump 分支 head"; return 1; }
-            open_pr_url=$(gh pr list --head "$branch" --state open --json url --jq '.[0].url // empty') || { echo "❌ $name: 无法查询 OPEN PR"; return 1; }
+            open_pr_url=$(list_open_prs --head "$branch" --json url --jq '.[0].url // empty') || { echo "❌ $name: 无法查询 OPEN PR"; return 1; }
             if [ -n "$open_pr_url" ]; then
               echo "ℹ️  $name: 已有 OPEN 状态的 PR,尝试自动合并"
               pr_url="$open_pr_url"
