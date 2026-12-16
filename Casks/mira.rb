@@ -1,9 +1,9 @@
 cask "mira" do
   arch arm: "arm64", intel: "x64"
 
-  version "0.0.898"
-  sha256 arm:   "9806b3be19018ce0830db0b789311334a287bf2e50cf75796691fe1e536ec2f0",
-         intel: "5386de46b9515fe271fa2d127da135abee554a345e85089f09f296c4dac76b8d"
+  version "0.0.899"
+  sha256 arm:   "7c1cbf7e31955e62c2fa05edd116603d5231daff6f87e106662bdd55dc879a58",
+         intel: "13326a3ab640c06571a1309153325f862882e8f1985c92bfea3c2e7139c65e6f"
 
   url "https://cdn-assets.mirasim.ai/mirasim/releases/v#{version}/Mira-#{version}-#{arch}.dmg"
   name "Mira"
