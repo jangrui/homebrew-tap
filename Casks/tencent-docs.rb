@@ -1,9 +1,9 @@
 cask "tencent-docs" do
   arch arm: "arm64", intel: "x64"
 
-  version "3.13.5"
-  sha256 arm:   "0e67ae3323194e33782a35c71db2012f2e40280f39ed8345855b419bd5689c52",
-         intel: "8aa34b4a4fb323f46538a0f3cc74cc1711814ca03ce4d5a6f377b65e365e7222"
+  version "3.13.6"
+  sha256 arm:   "57a8bc35938efe4326cb2ca2db0bc96d8d1b9adb7ccf8be5f29cbeaaa4a1039e",
+         intel: "24952cd992ea465d8737ee73c5a5eae86f3852e030536636714b0b12a3db39ad"
 
   url "https://docs.qq.com/api/package/get?channel_id=30001&version_id=latest&package_name=TencentDocs-#{arch}.dmg",
       using: :post
