@@ -54,6 +54,12 @@ jobs:
             fi
           }
 
+          # 统一有界下载:仅 --retry N 会把非瞬时失败(404、传输中断、TLS 握手)伪装成 exit 0
+          # 并留下半截文件,必须配 --retry-all-errors;只写文件,避免重试把半截+完整内容拼进管道。
+          download_file() {
+            curl -fsSL --retry 3 --retry-all-errors "$1" -o "$2"
+          }
+
           list_open_prs() {
             local attempt output
             for attempt in 1 2 3; do
@@ -371,12 +377,18 @@ jobs:
             fi
 
             fetch_dmgs() {
-              local feed="$1" prefer_arm_only="$2"
+              local feed="$1" prefer_arm_only="$2" feed_tmp
+              feed_tmp=$(mktemp)
+              if ! download_file "$feed" "$feed_tmp"; then
+                rm -f "$feed_tmp"
+                echo "⚠️  $name: feed 下载失败: $feed" >&2
+                return 1
+              fi
               while IFS='|' read -r arch_kind dmg_url server_sha; do
                 [ -z "$dmg_url" ] && continue
                 echo "${arch_kind}|${dmg_url}|${server_sha}"
               done < <(
-                curl -fsSL "$feed" | ruby -ryaml -ruri -e '
+                ruby -ryaml -ruri -e '
                   prefer_arm_only = ARGV[0] == "true"
                   base = ARGV[1]
                   begin
@@ -407,13 +419,20 @@ jobs:
                       end
                     puts "#{arch}|#{encoded}|#{f["sha512"]}"
                   end
-                ' "$prefer_arm_only" "${feed_url%/latest-mac.yml}"
+                ' "$prefer_arm_only" "${feed_url%/latest-mac.yml}" < "$feed_tmp"
               )
+              rm -f "$feed_tmp"
             }
 
             fetch_dmg_from_arch_feed() {
-              local feed="$1" target_arch="$2"
-              curl -fsSL "$feed" | ruby -ryaml -e '
+              local feed="$1" target_arch="$2" feed_tmp rc=0
+              feed_tmp=$(mktemp)
+              if ! download_file "$feed" "$feed_tmp"; then
+                rm -f "$feed_tmp"
+                echo "⚠️  $name: feed 下载失败: $feed" >&2
+                return 1
+              fi
+              ruby -ryaml -e '
                 begin
                   y = YAML.load(STDIN)
                 rescue Psych::SyntaxError => e
@@ -433,7 +452,9 @@ jobs:
                   puts "#{u}|#{f["sha512"]}"
                   exit
                 end
-              ' "$target_arch"
+              ' "$target_arch" < "$feed_tmp" || rc=$?
+              rm -f "$feed_tmp"
+              return "$rc"
             }
 
             local EMPTY_SHA="e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -448,7 +469,7 @@ jobs:
               echo "  → [$arch_kind] $dmg_url"
               local tmp
               tmp=$(mktemp)
-              if ! curl -fsSL "$dmg_url" -o "$tmp"; then
+              if ! download_file "$dmg_url" "$tmp"; then
                 rm -f "$tmp"
                 echo "⚠️  $name: [$arch_kind] dmg 下载失败(curl exit 非 0): $dmg_url"
                 return 1
@@ -488,7 +509,7 @@ jobs:
               if [ -n "$line" ]; then
                 intel_url="${line%%|*}"
                 tmp=$(mktemp)
-                if ! curl -fsSL "$intel_url" -o "$tmp"; then
+                if ! download_file "$intel_url" "$tmp"; then
                   rm -f "$tmp"
                   echo "⚠️  $name: [intel-fallback] dmg 下载失败: $intel_url"
                   return 1
@@ -570,7 +591,7 @@ jobs:
               local u="$1" tmp bytes sha
               case "$u" in *'#{'*) echo "⚠️  $name: url 里有无法展开的插值: $u" >&2; return 1 ;; esac
               tmp=$(mktemp)
-              if ! curl -fsSL "$u" -o "$tmp"; then
+              if ! download_file "$u" "$tmp"; then
                 rm -f "$tmp"; echo "⚠️  $name: 下载失败: $u" >&2; return 1
               fi
               bytes=$(wc -c < "$tmp" | tr -d '[:space:]')
@@ -624,8 +645,14 @@ jobs:
           }
 
           mira_formula_release() {
-            local agent="$1" base="https://cdn-assets.mirasim.ai/mirasim/releases/agents"
-            curl -fsSL --retry 3 "$base/manifest.json" | jq -c --arg agent "$agent" --arg base "$base" '
+            local agent="$1" base="https://cdn-assets.mirasim.ai/mirasim/releases/agents" manifest_tmp rc=0
+            manifest_tmp=$(mktemp)
+            if ! download_file "$base/manifest.json" "$manifest_tmp"; then
+              rm -f "$manifest_tmp"
+              echo "❌ 无法下载 Mira 发布清单: $base/manifest.json" >&2
+              return 1
+            fi
+            jq -c --arg agent "$agent" --arg base "$base" '
               if .schema != 1 then error("unsupported Mira agent manifest schema") else .agents[$agent] end
               | select(.enabled == true)
               | .version as $version
@@ -643,7 +670,9 @@ jobs:
                   | {key: "\($base)/\($path)", value: {sha256, size}})
               | select(length == 2)
               | {version: $version, assets: from_entries}
-            '
+            ' "$manifest_tmp" || rc=$?
+            rm -f "$manifest_tmp"
+            return "$rc"
           }
 
           apply_multiarch_formula_bump() {
@@ -694,7 +723,7 @@ jobs:
                     sha = nil
                     Dir.mktmpdir do |dir|
                       tmp = File.join(dir, "dl")
-                      download_args = ["curl", "-fsSL", "--retry", "3", concrete, "-o", tmp]
+                      download_args = ["curl", "-fsSL", "--retry", "3", "--retry-all-errors", concrete, "-o", tmp]
                       downloaded = system(*download_args)
                       if !downloaded && expected && File.file?(tmp) && File.size(tmp).between?(1, expected.fetch("size") - 1)
                         downloaded = system(*download_args, "-C", "-")
@@ -797,7 +826,7 @@ jobs:
                     sha = nil
                     Dir.mktmpdir do |dir|
                       tmp = File.join(dir, "dl")
-                      if !system("curl", "-fsSL", "--retry", "3", concrete, "-o", tmp)
+                      if !system("curl", "-fsSL", "--retry", "3", "--retry-all-errors", concrete, "-o", tmp)
                         failures << "下载失败: #{concrete}"
                       elsif File.size(tmp).zero?
                         failures << "下载是空文件: #{concrete}"
@@ -869,7 +898,7 @@ jobs:
               # 只有 GET 带 query 的 302 Location 含 Installer/30001/<version>/。
               # 取不到版本必须明确报错,不能静默跳过。
               td_url="https://docs.qq.com/api/package/get?channel_id=30001&version_id=latest&package_name=TencentDocs-arm64.dmg"
-              td_headers=$(curl -sS --retry 3 -o /dev/null -D - "$td_url") || { echo "❌ $name: GET 版本接口失败: $td_url"; return 1; }
+              td_headers=$(curl -sS --retry 3 --retry-all-errors -o /dev/null -D - "$td_url") || { echo "❌ $name: GET 版本接口失败: $td_url"; return 1; }
               td_location=$(printf '%s\n' "$td_headers" | tr -d '\r' | grep -i '^location:' | tail -1 | sed -E 's/^[Ll]ocation: *//' || true)
               latest=$(printf '%s' "$td_location" | sed -nE 's#.*Installer/30001/([0-9]+(\.[0-9]+)+)/.*#\1#p')
               current=$(grep -E '^  version "' "Casks/${name}.rb" | head -1 | sed -E 's/.*"([^"]+)".*/\1/')
