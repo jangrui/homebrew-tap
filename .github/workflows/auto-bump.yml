@@ -179,9 +179,11 @@ jobs:
             return 1
           }
 
+          # 只重跑确认因托管 macOS 运行器未接单而取消的 job。
+          # 每次未接单要等约 15 分钟才被取消,单次重跑覆盖不了连续排队,所以按 attempt 多次定向重跑并设上限。
           rerun_unassigned_macos_job() {
-            local run_id="$1" job_id annotations
-            job_id=$(gh api "repos/${repo_name}/actions/runs/${run_id}/attempts/1/jobs" --jq '
+            local run_id="$1" attempt="$2" job_id annotations
+            job_id=$(gh api "repos/${repo_name}/actions/runs/${run_id}/attempts/${attempt}/jobs" --jq '
               [.jobs[] | select(.conclusion != "success" and .conclusion != "skipped")]
               | select(length == 1) | .[0]
               | select(.conclusion == "cancelled" and (.steps | length == 0))
@@ -200,7 +202,7 @@ jobs:
           verify_branch() {
             local kind="$1" name="$2" branch="$3" head="$4" pr_url="$5"
             local path="Casks/${name}.rb"; [ "$kind" = "formula" ] && path="Formula/${name}.rb"
-            local since run_id="" state="" i run_url observation status conclusion attempt minimum_attempt=1
+            local since run_id="" state="" i run_url observation status conclusion attempt minimum_attempt=1 max_attempt=3
             since=$(date -u -d '-2 min' +%Y-%m-%dT%H:%M:%SZ)
             echo "🧪 $name: 触发 tests.yml 验证分支 $branch"
             gh workflow run tests.yml --ref "$branch" -f packages="$path" || { echo "❌ $name: 无法触发 tests.yml"; return 1; }
@@ -214,14 +216,14 @@ jobs:
             [ -n "$run_id" ] || { echo "❌ $name: 2 分钟内未找到 tests.yml 运行记录"; return 1; }
             run_url="https://github.com/${repo_name}/actions/runs/${run_id}"
             echo "⏳ $name: 等待验证结果 $run_url"
-            for i in $(seq 1 120); do
+            for i in $(seq 1 180); do
               observation=$(gh run view "$run_id" --json status,conclusion,attempt \
                 --jq '[.status,.attempt,.conclusion] | @tsv' 2>/dev/null || true)
               IFS=$'\t' read -r status attempt conclusion <<< "$observation"
               if [ "$status" = "completed" ] && [[ "$attempt" =~ ^[0-9]+$ ]] && [ "$attempt" -ge "$minimum_attempt" ]; then
-                if [ "$attempt" -eq 1 ] && [ "$conclusion" = "failure" ] && rerun_unassigned_macos_job "$run_id"; then
-                  echo "⏳ $name: macOS 托管运行器未接单,已重跑该 job"
-                  minimum_attempt=2
+                if [ "$attempt" -lt "$max_attempt" ] && [ "$conclusion" = "failure" ] && rerun_unassigned_macos_job "$run_id" "$attempt"; then
+                  echo "⏳ $name: macOS 托管运行器未接单,已重跑该 job(第 $((attempt + 1))/${max_attempt} 次尝试)"
+                  minimum_attempt=$((attempt + 1))
                 else
                   state="${status}"$'\t'"${conclusion}"
                   break
@@ -238,7 +240,7 @@ jobs:
                 gh pr comment "$pr_url" --body "❌ 自动验证(audit + 安装)未通过,本 PR 暂不合并:${run_url}" >/dev/null 2>&1 || true
                 return 1 ;;
               *)
-                echo "❌ $name: 等待验证超时(60 分钟),PR 保持打开不合并: $run_url"
+                echo "❌ $name: 等待验证超时(90 分钟),PR 保持打开不合并: $run_url"
                 return 1 ;;
             esac
           }
