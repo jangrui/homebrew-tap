@@ -1,6 +1,6 @@
 cask "maccalendar" do
-  version "1.9.1"
-  sha256 "8fc32ad3e6fe4ae448760a806201f29345d089e91f51adca54530dd260122903"
+  version "1.9.2"
+  sha256 "bb607a8b94597c30d3872b507cf74e6ba6c36ac3d6c27d588721c54936f5505f"
 
   url "https://github.com/bylinxx/MacCalendar/releases/download/v#{version}/MacCalendar.dmg"
   name "MacCalendar"
