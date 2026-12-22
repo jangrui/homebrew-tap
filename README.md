@@ -26,7 +26,7 @@ brew uninstall <name>
 
 | 名称 | 说明 | 上游 |
 |---|---|---|
-| [deepseek-harness](./Casks/deepseek-harness.rb) | DeepSeek Harness 官方桌面客户端,AI Agent 开发工作台,双架构 | [deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness) |
+| [deepseek-harness](./Casks/deepseek-harness.rb) | DeepSeek Harness 官方桌面客户端,AI Agent 开发工作台,仅 Apple Silicon | [deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness) |
 | [easycliproxyapi](./Casks/easycliproxyapi.rb) | EasyCLIProxyAPI 桌面端,CLIProxyAPI 的 GUI + 主流 AI Agent(Claude/Codex 等)自动配置工具 | [router-for-me/EasyCLIProxyAPI](https://github.com/router-for-me/EasyCLIProxyAPI) |
 | [easycolab](./Casks/easycolab.rb) | Google Colab 云端大显存多模态 AI 创作工作台,universal | [wy51ai/easycolab](https://github.com/wy51ai/easycolab) |
 | [ego-lite](./Casks/ego-lite.rb) | ego lite,为 AI Agent(Codex/Claude Code 等)打造的浏览器自动化浏览器,共享已登录状态,提供 `ego-browser` 命令,双架构 | [citrolabs/ego-lite](https://github.com/citrolabs/ego-lite) |
