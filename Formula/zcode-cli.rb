@@ -1,7 +1,7 @@
 class ZcodeCli < Formula
   desc "Mira-distributed community CLI for the ZCode agent runtime"
   homepage "https://github.com/kingsword09/zcode-cli"
-  version "4.2.1-55"
+  version "4.2.1-56"
   license "MIT"
 
   livecheck do
@@ -29,11 +29,11 @@ class ZcodeCli < Formula
   on_macos do
     on_arm do
       url "https://cdn-assets.mirasim.ai/mirasim/releases/agents/zcode/#{version}/darwin-arm64/zcode-#{version}-darwin-arm64.tar.gz"
-      sha256 "e919999cbd04b1a2bb4be4832ab1a42fa0f2187507c43518b40c9ac07574e64f"
+      sha256 "3ff69c59e5aa824e22b31310ce8168c91fe57d70fe79a3a1d4b45f5ecabd49f5"
     end
     on_intel do
       url "https://cdn-assets.mirasim.ai/mirasim/releases/agents/zcode/#{version}/darwin-x64/zcode-#{version}-darwin-x64.tar.gz"
-      sha256 "038682ddd0fcd8bc17c1aaa9633906deff83b7b132669ecd284ac5b1455958be"
+      sha256 "730d55653129e9bc709ecb825f792c2550d5550b8a96ac2e643d6c494b66242f"
     end
   end
 
