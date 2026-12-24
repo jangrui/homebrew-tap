@@ -1,6 +1,6 @@
 cask "unsloth" do
-  version "0.1.941-beta"
-  sha256 "6a0ddebdc254aa0df98d07d456f5474529656cc430d5c57593aee38b35592a46"
+  version "0.1.942-beta"
+  sha256 "34e521018e9eb991d30421830b15a0566d0bc7a533248c54fe0e715e6570d478"
 
   url "https://github.com/unslothai/unsloth/releases/download/v#{version}/Unsloth-Desktop-MacOS.dmg"
   name "Unsloth Desktop"
