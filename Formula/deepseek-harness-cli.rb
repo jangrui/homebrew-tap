@@ -1,7 +1,7 @@
 class DeepseekHarnessCli < Formula
   desc "Mira-distributed CLI release candidate for DeepSeek Harness"
   homepage "https://github.com/deepseek-ai/deepseek-harness"
-  version "0.3.0-rc.5"
+  version "0.4.0-rc.1"
   license "MIT"
 
   livecheck do
@@ -29,11 +29,11 @@ class DeepseekHarnessCli < Formula
   on_macos do
     on_arm do
       url "https://cdn-assets.mirasim.ai/mirasim/releases/agents/dsh/#{version}/darwin-arm64/dsh-#{version}-darwin-arm64.tar.gz"
-      sha256 "e197e95a844a2151af6948cd7ff74567bd7fedc5788f2000878578d95e2eebfb"
+      sha256 "ad7bf968a635606cf71861b16973fc800e74ee31385f04723c0457dce6ac9cfa"
     end
     on_intel do
       url "https://cdn-assets.mirasim.ai/mirasim/releases/agents/dsh/#{version}/darwin-x64/dsh-#{version}-darwin-x64.tar.gz"
-      sha256 "7afa0d307b482c0a2ebefa9d500f81f1077cf86a9b0b229e85a3ae51f8dd26cf"
+      sha256 "79775e96b60fab8ca1ec738944d546708a3d0f2de9db2dab5cad9f138cbe20f8"
     end
   end
 
