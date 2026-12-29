@@ -1,13 +1,13 @@
 cask "mouser" do
-  version "3.7.4"
+  version "3.7.5"
 
   on_arm do
-    sha256 "a6a1817b4f1daf32a3b588294f62bd89a296a3f4e1b96487f87e0a332961da73"
+    sha256 "d2e0aee10f99258e858b7c94a1a74c45d8b3667d31a41a055ee4094f9bbb2ada"
 
     url "https://github.com/TomBadash/Mouser/releases/download/v#{version}/Mouser-macOS.zip"
   end
   on_intel do
-    sha256 "951914f132cb04fd4251cb9978f65c6bdeba75c8185dfd8dfca4637f7c4db2ae"
+    sha256 "b51e7a263d123d2eaacebca5e08e1fe1afcd90eef0d58532377f82cd1ef82c5c"
 
     url "https://github.com/TomBadash/Mouser/releases/download/v#{version}/Mouser-macOS-intel.zip"
   end
