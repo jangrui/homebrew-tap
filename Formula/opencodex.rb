@@ -1,8 +1,8 @@
 class Opencodex < Formula
   desc "OpenAI Codex 与 Claude Code 的通用 provider 代理,接入任意 LLM"
   homepage "https://github.com/lidge-jun/opencodex"
-  url "https://registry.npmjs.org/@bitkyc08/opencodex/-/opencodex-2.100.38.tgz"
-  sha256 "cb99a3d57efe5e5d5f044f1466eb55d34d556facea4eb00769dba9e37ccde86e"
+  url "https://registry.npmjs.org/@bitkyc08/opencodex/-/opencodex-2.100.39.tgz"
+  sha256 "9200e2a741da2e44eb4b3a876c7eab84703e3dba3bb9c778c47b308755540656"
   license "MIT"
 
   livecheck do
