@@ -1,6 +1,6 @@
 cask "opensquilla" do
-  version "0.5.8"
-  sha256 "3911b779f864009fc6fb9860b0f6c3cf24e1963e2e16194a7f9993defb6152df"
+  version "0.5.9"
+  sha256 "4f91677571c1291427d752bf3a3a652a96a4d668c10c1dc7ce3976d038da7264"
 
   url "https://github.com/opensquilla/opensquilla/releases/download/v#{version}/OpenSquilla-#{version}-mac-arm64.dmg"
   name "OpenSquilla"
